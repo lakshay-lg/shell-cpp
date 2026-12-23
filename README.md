@@ -1,106 +1,50 @@
-# Unix-like Shell Implementation (C++)
+# A Unix-like shell in C++23
 
-Build a minimal POSIX-like shell in C++ with a REPL that parses commands, handles builtins, and runs external programs. This repository is the implementation workspace for the CodeCrafters "Build Your Own Shell" challenge.
+An interactive shell built for the [CodeCrafters shell challenge](https://codecrafters.io/challenges/shell). The [command loop](src/main.cpp) handles five built-ins, looks up executables in `PATH` and runs external commands.
 
-## What this project does
+## Try a session
 
-This project implements a simple interactive shell:
+```text
+$ type echo
+echo is a shell builtin
+$ cd /tmp
+$ pwd
+/tmp
+$ echo hello world
+hello world
+$ exit
+```
 
-- Reads commands via a REPL prompt (`$ `)
-- Supports built-in commands: `echo`, `exit`, `type`, `pwd`, `cd`
-- Resolves executables using the `PATH` environment variable
-- Runs external programs with arguments
+Try `type ls` to see which executable the shell finds on your machine. Then run `ls -la` to list the current directory.
 
-Core entry point: see `src/main.cpp`.
+## How a command runs
 
-## Why this project is useful
+- The read–eval–print loop splits the input on spaces and checks the first word against `echo`, `exit`, `type`, `pwd` and `cd`.
+- Built-ins run in the shell process. This lets a directory change made by `cd` persist when the next command runs.
+- For an external command, the shell searches directories in `PATH` in order and checks that a candidate is a regular file with execute permission. It then passes the command string to `std::system`.
 
-- Learn shell internals: parsing, builtins, PATH resolution, process execution
-- Practice modern C++23 and standard library facilities
-- Ready-to-run local setup with CMake and vcpkg
+The parser supports simple space-separated arguments. Quoting, pipelines and redirection are outside its current scope. External commands pass through the host shell, so use trusted input.
 
-## Getting started
+## Build and run
 
-### Prerequisites
+Use Linux or macOS with CMake 3.13+, a C++23 compiler and vcpkg. Set `VCPKG_ROOT` to your vcpkg installation. The [CMake target](CMakeLists.txt) links against readline. Install the readline development package on your system before building.
 
-- CMake >= 3.13
-- A C++ compiler with C++23 support (e.g., GCC 13+, Clang 16+)
-- vcpkg installed and `VCPKG_ROOT` set (used by this project)
-- Linux or macOS recommended
+From the root of the repository, run the [build helper](your_program.sh).
 
-Optional dependencies:
+```bash
+./your_program.sh
+```
 
-- `readline` (linked via vcpkg/toolchain)
+To configure, build and launch separately, run the same steps by hand.
 
-### Install dependencies
+```bash
+cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+cmake --build build
+./build/shell
+```
 
-- vcpkg manifest is in `vcpkg.json`
-- Configuration overrides in `vcpkg-configuration.json`
+The vcpkg manifest is in [vcpkg.json](vcpkg.json). The CodeCrafters runner uses its own build configuration.
 
-Ensure `VCPKG_ROOT` is set in your environment.
+## Contributing
 
-### Build
-
-You can use the helper script for local builds:
-
-- `./your_program.sh`
-
-This script:
-
-- Configures the CMake build using the vcpkg toolchain
-- Builds the `shell` executable into `build/`
-- Executes `build/shell`
-
-Alternatively, manual steps:
-
-- `cmake -B build -S . -DCMAKE_TOOLCHAIN_FILE=${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake`
-- `cmake --build build`
-- `./build/shell`
-
-Project configuration: see `CMakeLists.txt`.
-
-### Usage
-
-Run the shell:
-
-- `./build/shell`
-
-Examples:
-
-- `echo hello world` → prints `hello world`
-- `pwd` → prints current directory
-- `cd /tmp` → changes directory
-- `type echo` → reports builtin/external resolution
-- `ls -la` → runs external program from `PATH`
-- `exit` → exits the shell
-
-Notes:
-
-- Commands are split on spaces (basic parsing). Quoting and redirection are not implemented.
-- External programs are discovered by scanning directories in `$PATH` and checking executability.
-
-## Where to get help
-
-- Challenge overview: link from the banner in the original scaffold or visit codecrafters.io
-- Code structure: `src/main.cpp`, `your_program.sh`, `CMakeLists.txt`
-- Open an issue in this repository for questions and support
-
-## Who maintains and contributes
-
-- Maintainer: you (the repository owner)
-- Contributions: pull requests are welcome
-  - Keep changes focused and include a clear description
-  - Add tests or usage examples where applicable
-
-## Project structure
-
-- `src/main.cpp` — shell REPL and builtin/external command handling
-- `your_program.sh` — local build/run helper
-- `CMakeLists.txt` — CMake configuration (C++23, readline link)
-- `vcpkg.json` — dependencies manifest
-- `vcpkg-configuration.json` — vcpkg configuration
-- `codecrafters.yml` — challenge integration config
-
-## License
-
-Refer to the repository's `LICENSE` file if present.
+Small pull requests with an example command and its expected output are welcome. For unexpected behavior, include the operating system and the steps to reproduce it in an issue.
